@@ -1,6 +1,6 @@
 === SEO Sentry – SEO Change Detection & Alerts ===
 Contributors: alexmorgandev
-Tags: seo, monitoring, xml sitemap, schema, robots.txt
+Tags: seo monitoring, noindex, seo alerts, change detection, robots.txt
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 8.2
@@ -8,7 +8,7 @@ Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Monitor SEO changes to noindex, titles, meta descriptions, canonicals, schema, robots.txt, sitemaps and redirects with email alerts.
+Get an alert when a page goes noindex, or its title, canonical, schema, robots.txt or sitemap changes. Includes an SEO health check.
 
 == Description ==
 
@@ -21,6 +21,16 @@ A page can accidentally become noindex after an update. A canonical URL can chan
 SEO Sentry creates a baseline of the SEO elements it monitors and compares future checks against that baseline. When something changes, it records the finding as critical, warning, or informational so you can quickly understand what happened.
 
 It does not replace your SEO plugin or change your SEO settings. It monitors them for unexpected changes.
+
+= SEO health check from the first minute =
+
+SEO Sentry checks your site immediately when you open it for the first time. You do not have to wait for a change. The dashboard shows problems that already exist:
+
+* The WordPress setting "Discourage search engines from indexing this site" is on
+* robots.txt blocks all search engines
+* No valid XML sitemap
+* The front page is noindex, has an error, or has no title or meta description
+* Monitored pages that are noindex or do not open correctly
 
 = Monitor individual WordPress pages =
 
@@ -93,6 +103,7 @@ The SEO Sentry dashboard gives you an overview of the site's current monitoring 
 
 It includes:
 
+* SEO health check of the site now
 * Open critical, warning, and informational findings
 * 14-day SEO change trend
 * Changes grouped by type
@@ -212,6 +223,8 @@ SEO Sentry provides a separate monitoring layer that helps detect when those out
 The first successful check creates the baseline for that page.
 
 There is nothing to compare during the first check. Findings appear when a later check detects a difference from the saved baseline.
+
+The SEO health check on the dashboard shows the result of the first check immediately. It shows problems that already exist, for example a noindex page or a missing sitemap.
 
 = Can I monitor multiple pages at once? =
 
