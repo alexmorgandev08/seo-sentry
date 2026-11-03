@@ -112,7 +112,14 @@ export function buildTheme(isDark: boolean, isCompact: boolean): ThemeConfig {
         headerHeight: 44,
         paddingLG: 16
       },
-      Segmented: { itemSelectedBg: c.surface, trackBg: c.lineSoft },
+      // A white pill on a grey track, with ink text: calm next to the primary buttons.
+      Segmented: {
+        itemColor: c.inkMuted,
+        itemHoverColor: c.ink,
+        itemSelectedBg: c.surface,
+        itemSelectedColor: c.ink,
+        trackBg: c.lineSoft
+      },
       Table: {
         cellPaddingBlock: 14,
         cellPaddingInline: 16,
@@ -120,6 +127,16 @@ export function buildTheme(isDark: boolean, isCompact: boolean): ThemeConfig {
         headerColor: c.inkMuted,
         headerSplitColor: 'transparent',
         rowHoverBg: c.lineSoft
+      },
+      // Ink text and underline on the open tab instead of the primary colour, so
+      // the tab bar reads as navigation, not as a row of links.
+      Tabs: {
+        horizontalItemGutter: 24,
+        inkBarColor: c.ink,
+        itemActiveColor: c.ink,
+        itemColor: c.inkMuted,
+        itemHoverColor: c.ink,
+        itemSelectedColor: c.ink
       },
       Tag: { borderRadiusSM: 5 }
     }
