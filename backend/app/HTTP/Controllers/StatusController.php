@@ -18,6 +18,7 @@ use SeoSentry\Services\Baseline\BaselineManager;
 use SeoSentry\Services\CheckEngine\AiBots;
 use SeoSentry\Services\CheckEngine\CheckRunner;
 use SeoSentry\Services\Db;
+use SeoSentry\Services\HealthCheck;
 use SeoSentry\Services\ImpairedState;
 use SeoSentry\Services\Settings;
 
@@ -46,6 +47,7 @@ class StatusController
                 'impaired'       => ImpairedState::details(),
                 'baseline'       => BaselineManager::details(),
                 'recent_events'  => $this->recentEvents(),
+                'health'         => HealthCheck::items(),
             ]
         );
     }

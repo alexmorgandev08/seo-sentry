@@ -234,6 +234,16 @@ export interface DashboardSummary {
   impaired: null | { since: string; reason: string }
   baseline: BaselineState | null
   recent_events: SiteEventSummary[]
+  health: HealthItem[]
+}
+
+export type HealthStatus = 'ok' | 'warning' | 'problem' | 'pending'
+
+/** One line of the SEO health check. `value` is a count or an HTTP status. */
+export interface HealthItem {
+  key: string
+  status: HealthStatus
+  value: null | number
 }
 
 export interface PostSearchResult {

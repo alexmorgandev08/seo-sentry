@@ -4,7 +4,7 @@ import {
   RightOutlined,
   SafetyCertificateOutlined
 } from '@ant-design/icons'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Alert, App, Button, Card, ConfigProvider, Popconfirm, Segmented, Tooltip } from 'antd'
 import { useNavigate } from 'react-router'
 import classNames from '@common/helpers/classNames'
@@ -22,6 +22,7 @@ import PageHeader from '@components/PageHeader'
 import SeverityStrip from '@components/SeverityStrip'
 import ChangesChart, { CHART_SEVERITIES } from './ChangesChart'
 import CrawlerActivity from './CrawlerActivity'
+import HealthCheck from './HealthCheck'
 import { type DashboardRange, RANGES } from './dashboardRange'
 import TypeBreakdown from './TypeBreakdown'
 import When from '@components/When'
@@ -86,6 +87,18 @@ export default function DashboardPage() {
       onError: error => message.error(error.message)
     })
   }
+
+  // The first scheduled check is 5 minutes after activation, and only when the
+  // site gets a visit. Check at once, so the health check has a result the
+  // first time someone opens SEO Sentry.
+  const startedFirstCheck = useRef(false)
+  const neverChecked = summary !== undefined && !summary.last_run && run !== undefined
+  useEffect(() => {
+    if (neverChecked && !isRunning && !startedFirstCheck.current) {
+      startedFirstCheck.current = true
+      runCheck()
+    }
+  })
 
   const arm = () => {
     armBaseline.mutate(undefined, {
@@ -193,6 +206,9 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
           <div className="flex flex-col gap-4 lg:col-span-3">
             <SeverityStrip counts={counts} onSelect={openSeverity} />
+            <Card title={__('SEO health check')}>
+              <HealthCheck isRunning={isRunning} items={summary?.health ?? []} />
+            </Card>
             <Card
               extra={
                 <div className="flex items-center gap-4">
