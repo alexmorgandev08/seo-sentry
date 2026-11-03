@@ -20,6 +20,7 @@ import {
   Switch,
   Tabs
 } from 'antd'
+import { Bell, Bot, Clock, EyeOff, FileText, Mail, ScanSearch, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { __, sprintf } from '@common/helpers/i18nWrap'
 import useDebounce from '@common/hooks/useDebounce'
@@ -54,13 +55,25 @@ const BRAND_COLORS = [
 const isSavableEmail = (value: string) =>
   value.trim() === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
 
+/** Lucide line icons, a little lighter than the tab text. */
+const TAB_ICON = { size: 16, strokeWidth: 1.75 }
+
 /**
  * A pro tab is listed either way. Without the add-on its endpoints do not
  * exist, so the tab shows what the feature does instead of its settings.
  */
-const proTab = (key: string, label: string, feature: ProFeatureKey, children: ReactNode) => ({
-  key,
-  label,
+const proTab = ({
+  feature,
+  children,
+  ...tab
+}: {
+  key: string
+  label: string
+  icon: ReactNode
+  feature: ProFeatureKey
+  children: ReactNode
+}) => ({
+  ...tab,
   children: config.IS_PRO ? children : <ProUpsell feature={feature} />
 })
 
@@ -158,6 +171,7 @@ export default function SettingsPage() {
     {
       key: 'checking',
       label: __('Checks'),
+      icon: <Clock {...TAB_ICON} />,
       children: (
         <Card styles={CARD_STYLES}>
           <SettingRow
@@ -220,6 +234,7 @@ export default function SettingsPage() {
     {
       key: 'email',
       label: __('Email alerts'),
+      icon: <Mail {...TAB_ICON} />,
       children: (
         <Card styles={CARD_STYLES}>
           <SettingRow
@@ -270,162 +285,187 @@ export default function SettingsPage() {
         </Card>
       )
     },
-    proTab(
-      'report',
-      __('Client report'),
-      'clientReport',
-      <Card
-        styles={CARD_STYLES}
-        extra={
-          <Space>
-            <Button
-              disabled={isReportDisabled}
-              loading={previewReport.isPending}
-              size="small"
-              onClick={preview}
-            >
-              {__('Preview')}
-            </Button>
-            <Button
-              disabled={isReportDisabled}
-              loading={sendReport.isPending}
-              size="small"
-              onClick={sendNow}
-            >
-              {__('Send now')}
-            </Button>
-          </Space>
-        }
-        title={__('Weekly client report')}
-      >
-        <SettingRow
-          description={__(
-            'The report shows your brand, not SEO Sentry. Select how often to send it below.'
-          )}
-          icon={<MailOutlined />}
-          title={__('Email a client report')}
-        >
-          <Switch
-            checked={Boolean(draft?.report_enabled)}
-            disabled={isLoading}
-            onChange={value => save('report_enabled', value)}
-          />
-        </SettingRow>
-
-        <SettingRow
-          description={
-            draft?.report_frequency === 'monthly'
-              ? sprintf(
-                  __(
-                    'The report shows the previous calendar month. SEO Sentry sends it on the first Monday of each month, at %s. Change the time on the Alert rules tab.'
-                  ),
-                  emailTime
-                )
-              : sprintf(
-                  __(
-                    'The report shows the last 7 days. SEO Sentry sends it every Monday, at %s. Change the time on the Alert rules tab.'
-                  ),
-                  emailTime
-                )
+    proTab({
+      key: 'report',
+      label: __('Client report'),
+      icon: <FileText {...TAB_ICON} />,
+      feature: 'clientReport',
+      children: (
+        <Card
+          styles={CARD_STYLES}
+          extra={
+            <Space>
+              <Button
+                disabled={isReportDisabled}
+                loading={previewReport.isPending}
+                size="small"
+                onClick={preview}
+              >
+                {__('Preview')}
+              </Button>
+              <Button
+                disabled={isReportDisabled}
+                loading={sendReport.isPending}
+                size="small"
+                onClick={sendNow}
+              >
+                {__('Send now')}
+              </Button>
+            </Space>
           }
-          icon={<CalendarOutlined />}
-          title={__('How often')}
+          title={__('Weekly client report')}
         >
-          <Select
-            className="w-full"
-            disabled={isReportDisabled}
-            options={[
-              { label: __('Weekly'), value: 'weekly' },
-              { label: __('Monthly'), value: 'monthly' }
-            ]}
-            value={draft?.report_frequency ?? 'weekly'}
-            onChange={value => save('report_frequency', value)}
-          />
-        </SettingRow>
+          <SettingRow
+            description={__(
+              'The report shows your brand, not SEO Sentry. Select how often to send it below.'
+            )}
+            icon={<MailOutlined />}
+            title={__('Email a client report')}
+          >
+            <Switch
+              checked={Boolean(draft?.report_enabled)}
+              disabled={isLoading}
+              onChange={value => save('report_enabled', value)}
+            />
+          </SettingRow>
 
-        <SettingRow
-          description={__('Put a comma between the addresses. These addresses get the report.')}
-          icon={<SendOutlined />}
-          title={__('Send the report to')}
-        >
-          <Input
-            disabled={isReportDisabled}
-            placeholder={__('client@example.com, you@agency.com')}
-            value={draft?.report_recipients}
-            onChange={event => saveTyped('report_recipients', event.target.value)}
-          />
-        </SettingRow>
+          <SettingRow
+            description={
+              draft?.report_frequency === 'monthly'
+                ? sprintf(
+                    __(
+                      'The report shows the previous calendar month. SEO Sentry sends it on the first Monday of each month, at %s. Change the time on the Alert rules tab.'
+                    ),
+                    emailTime
+                  )
+                : sprintf(
+                    __(
+                      'The report shows the last 7 days. SEO Sentry sends it every Monday, at %s. Change the time on the Alert rules tab.'
+                    ),
+                    emailTime
+                  )
+            }
+            icon={<CalendarOutlined />}
+            title={__('How often')}
+          >
+            <Select
+              className="w-full"
+              disabled={isReportDisabled}
+              options={[
+                { label: __('Weekly'), value: 'weekly' },
+                { label: __('Monthly'), value: 'monthly' }
+              ]}
+              value={draft?.report_frequency ?? 'weekly'}
+              onChange={value => save('report_frequency', value)}
+            />
+          </SettingRow>
 
-        <SettingRow
-          description={__('The report shows this name in place of SEO Sentry.')}
-          title={__('Your business name')}
-        >
-          <Input
-            disabled={isReportDisabled}
-            value={draft?.report_brand_name}
-            onChange={event => saveTyped('report_brand_name', event.target.value)}
-          />
-        </SettingRow>
+          <SettingRow
+            description={__('Put a comma between the addresses. These addresses get the report.')}
+            icon={<SendOutlined />}
+            title={__('Send the report to')}
+          >
+            <Input
+              disabled={isReportDisabled}
+              placeholder={__('client@example.com, you@agency.com')}
+              value={draft?.report_recipients}
+              onChange={event => saveTyped('report_recipients', event.target.value)}
+            />
+          </SettingRow>
 
-        <SettingRow
-          description={__('The report uses this colour for headings and links.')}
-          title={__('Accent colour')}
-        >
-          {/* Dragging only previews; the colour is saved once it is let go. No
-              alpha: the server accepts plain hex (#rrggbb) only. */}
-          <ColorPicker
-            disabledAlpha
-            showText
-            className="w-full"
-            disabled={isReportDisabled}
-            format="hex"
-            presets={[{ label: __('Suggested colours'), colors: BRAND_COLORS }]}
-            // Inline: antd's own styles outrank a utility class here.
-            style={{ justifyContent: 'flex-start' }}
-            value={draft?.report_brand_color || BRAND_COLORS[0]}
-            onChange={color => edit('report_brand_color', color.toHexString())}
-            onChangeComplete={color => save('report_brand_color', color.toHexString())}
-          />
-        </SettingRow>
+          <SettingRow
+            description={__('The report shows this name in place of SEO Sentry.')}
+            title={__('Your business name')}
+          >
+            <Input
+              disabled={isReportDisabled}
+              value={draft?.report_brand_name}
+              onChange={event => saveTyped('report_brand_name', event.target.value)}
+            />
+          </SettingRow>
 
-        <SettingRow
-          description={__(
-            'The report shows the logo at the top. Select an image from your Media Library or upload a new image.'
-          )}
-          title={__('Logo')}
-        >
-          <LogoPicker
-            disabled={isReportDisabled}
-            value={draft?.report_logo_url}
-            onPick={url => save('report_logo_url', url)}
-          />
-        </SettingRow>
+          <SettingRow
+            description={__('The report uses this colour for headings and links.')}
+            title={__('Accent colour')}
+          >
+            {/* Dragging only previews; the colour is saved once it is let go. No
+                alpha: the server accepts plain hex (#rrggbb) only. */}
+            <ColorPicker
+              disabledAlpha
+              showText
+              className="w-full"
+              disabled={isReportDisabled}
+              format="hex"
+              presets={[{ label: __('Suggested colours'), colors: BRAND_COLORS }]}
+              // Inline: antd's own styles outrank a utility class here.
+              style={{ justifyContent: 'flex-start' }}
+              value={draft?.report_brand_color || BRAND_COLORS[0]}
+              onChange={color => edit('report_brand_color', color.toHexString())}
+              onChangeComplete={color => save('report_brand_color', color.toHexString())}
+            />
+          </SettingRow>
 
-        <SettingRow
-          description={__('This text replaces the default line at the bottom of the report.')}
-          title={__('Footer text')}
-        >
-          <Input
-            disabled={isReportDisabled}
-            placeholder={__('Prepared by Your Agency')}
-            value={draft?.report_footer}
-            onChange={event => saveTyped('report_footer', event.target.value)}
-          />
-        </SettingRow>
-      </Card>
-    ),
-    proTab(
-      'auto-monitor',
-      __('Auto-monitoring'),
-      'autoMonitor',
-      <AutoMonitorSettings draft={draft} isLoading={isLoading} save={save} saveTyped={saveTyped} />
-    ),
-    proTab('alert-rules', __('Alert rules'), 'alertRules', <AlertRulesSettings />),
-    proTab('expected', __('Expected state'), 'expectedState', <ExpectedStateSettings />),
-    proTab('ignored', __('Ignored changes'), 'ignoreRules', <IgnoreRules />),
+          <SettingRow
+            description={__(
+              'The report shows the logo at the top. Select an image from your Media Library or upload a new image.'
+            )}
+            title={__('Logo')}
+          >
+            <LogoPicker
+              disabled={isReportDisabled}
+              value={draft?.report_logo_url}
+              onPick={url => save('report_logo_url', url)}
+            />
+          </SettingRow>
+
+          <SettingRow
+            description={__('This text replaces the default line at the bottom of the report.')}
+            title={__('Footer text')}
+          >
+            <Input
+              disabled={isReportDisabled}
+              placeholder={__('Prepared by Your Agency')}
+              value={draft?.report_footer}
+              onChange={event => saveTyped('report_footer', event.target.value)}
+            />
+          </SettingRow>
+        </Card>
+      )
+    }),
+    proTab({
+      key: 'auto-monitor',
+      label: __('Auto-monitoring'),
+      icon: <ScanSearch {...TAB_ICON} />,
+      feature: 'autoMonitor',
+      children: (
+        <AutoMonitorSettings draft={draft} isLoading={isLoading} save={save} saveTyped={saveTyped} />
+      )
+    }),
+    proTab({
+      key: 'alert-rules',
+      label: __('Alert rules'),
+      icon: <Bell {...TAB_ICON} />,
+      feature: 'alertRules',
+      children: <AlertRulesSettings />
+    }),
+    proTab({
+      key: 'expected',
+      label: __('Expected state'),
+      icon: <ShieldCheck {...TAB_ICON} />,
+      feature: 'expectedState',
+      children: <ExpectedStateSettings />
+    }),
+    proTab({
+      key: 'ignored',
+      label: __('Ignored changes'),
+      icon: <EyeOff {...TAB_ICON} />,
+      feature: 'ignoreRules',
+      children: <IgnoreRules />
+    }),
     {
       key: 'ai',
       label: __('AI crawlers'),
+      icon: <Bot {...TAB_ICON} />,
       children: (
         <Card styles={CARD_STYLES}>
           <SettingRow
@@ -453,7 +493,7 @@ export default function SettingsPage() {
    * with every other screen's content.
    */
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-5xl">
       <PageHeader title={__('Settings')} />
       <Tabs defaultActiveKey="checking" items={tabItems} />
     </div>

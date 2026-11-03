@@ -500,6 +500,16 @@ a:focus {
   z-index: 2 !important;
 }
 
+/* Lucide icons sit on the text baseline; center them on the tab label instead. */
+.ant-tabs-tab-btn:has(> .ant-tabs-tab-icon > .lucide) {
+  display: flex;
+  align-items: center;
+}
+
+.ant-tabs-tab-icon > .lucide {
+  display: block;
+}
+
 @keyframes skeleton {
   0% {
     background-position: calc(100%);
