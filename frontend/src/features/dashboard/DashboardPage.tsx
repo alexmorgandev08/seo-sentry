@@ -23,6 +23,7 @@ import SeverityStrip from '@components/SeverityStrip'
 import ChangesChart, { CHART_SEVERITIES } from './ChangesChart'
 import CrawlerActivity from './CrawlerActivity'
 import HealthCheck from './HealthCheck'
+import ProductTour from './ProductTour'
 import { type DashboardRange, RANGES } from './dashboardRange'
 import TypeBreakdown from './TypeBreakdown'
 import When from '@components/When'
@@ -117,6 +118,7 @@ export default function DashboardPage() {
 
   return (
     <>
+      <ProductTour ready={summary !== undefined} />
       <PageHeader
         actions={
           <>
@@ -127,7 +129,9 @@ export default function DashboardPage() {
                 title={__('Delete the saved snapshot?')}
                 onConfirm={() => disarmBaseline.mutate()}
               >
-                <Button loading={disarmBaseline.isPending}>{__('Delete snapshot')}</Button>
+                <Button data-tour="snapshot" loading={disarmBaseline.isPending}>
+                  {__('Delete snapshot')}
+                </Button>
               </Popconfirm>
             ) : (
               <Tooltip
@@ -136,6 +140,7 @@ export default function DashboardPage() {
                 )}
               >
                 <Button
+                  data-tour="snapshot"
                   icon={<SafetyCertificateOutlined />}
                   loading={armBaseline.isPending}
                   onClick={arm}
@@ -150,6 +155,7 @@ export default function DashboardPage() {
               )}
             >
               <Button
+                data-tour="check-now"
                 icon={<ReloadOutlined />}
                 loading={isRunning}
                 type="primary"
@@ -206,7 +212,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
           <div className="flex flex-col gap-4 lg:col-span-3">
             <SeverityStrip counts={counts} onSelect={openSeverity} />
-            <Card title={__('SEO health check')}>
+            <Card data-tour="health" title={__('SEO health check')}>
               <HealthCheck isRunning={isRunning} items={summary?.health ?? []} />
             </Card>
             <Card

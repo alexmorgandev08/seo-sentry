@@ -4,32 +4,40 @@ import {
   FileSearchOutlined,
   GlobalOutlined,
   LoadingOutlined,
+  QuestionCircleOutlined,
   SettingOutlined,
   UnorderedListOutlined
 } from '@ant-design/icons'
-import { Tooltip } from 'antd'
+import { Button, Tooltip } from 'antd'
 import { useEffect, useRef } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import classNames from '@common/helpers/classNames'
 import { __, sprintf } from '@common/helpers/i18nWrap'
 import { absoluteTime, relativeTime } from '@common/helpers/datetime'
 import ThemeSwitch from '@components/ThemeSwitch'
 import { useDashboardSummary, useRunStatus } from '@/api/queries'
 import { palette } from '@config/theme'
+import { useTourStore } from '@/store/tourStore'
 import type { ReactNode } from 'react'
 
 const NAV = [
-  { key: '/', icon: <DashboardOutlined />, label: __('Dashboard') },
+  { key: '/', tour: 'nav-dashboard', icon: <DashboardOutlined />, label: __('Dashboard') },
   {
     key: '/pages',
+    tour: 'nav-pages',
     icon: <UnorderedListOutlined />,
     label: __('Monitored Pages')
   },
-  { key: '/log', icon: <FileSearchOutlined />, label: __('Change History') },
-  { key: '/site', icon: <GlobalOutlined />, label: __('Site Checks') },
+  { key: '/log', tour: 'nav-log', icon: <FileSearchOutlined />, label: __('Change History') },
+  { key: '/site', tour: 'nav-site', icon: <GlobalOutlined />, label: __('Site Checks') },
   // A pro screen, listed either way: without pro it explains what it adds.
-  { key: '/integrations', icon: <ApiOutlined />, label: __('Integrations') },
-  { key: '/settings', icon: <SettingOutlined />, label: __('Settings') }
+  {
+    key: '/integrations',
+    tour: 'nav-integrations',
+    icon: <ApiOutlined />,
+    label: __('Integrations')
+  },
+  { key: '/settings', tour: 'nav-settings', icon: <SettingOutlined />, label: __('Settings') }
 ]
 
 interface Health {
@@ -74,6 +82,8 @@ function useHealth(): Health {
 
 export default function TopBar() {
   const location = useLocation()
+  const navigate = useNavigate()
+  const startTour = useTourStore(state => state.start)
   const health = useHealth()
   const { data: summary } = useDashboardSummary()
   const navRef = useRef<HTMLElement>(null)
@@ -171,6 +181,7 @@ export default function TopBar() {
                 <li key={item.key}>
                   <Link
                     aria-current={isCurrent ? 'page' : undefined}
+                    data-tour={item.tour}
                     className={classNames(
                       'scm-tab link-reset flex items-center gap-2 whitespace-nowrap px-3.5 py-2 text-[15px] no-underline transition-colors',
                       isCurrent && 'is-current'
@@ -203,6 +214,19 @@ export default function TopBar() {
                 {health.detail}
               </span>
             </span>
+          </Tooltip>
+
+          <Tooltip placement="bottom" title={__('Take a tour')}>
+            <Button
+              aria-label={__('Take a tour')}
+              data-tour="tour-button"
+              icon={<QuestionCircleOutlined />}
+              type="text"
+              onClick={() => {
+                navigate('/')
+                startTour()
+              }}
+            />
           </Tooltip>
 
           <ThemeSwitch />
