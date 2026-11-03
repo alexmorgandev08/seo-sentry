@@ -344,6 +344,13 @@ Deleting the plugin removes its plugin-specific tables, options, scheduled event
 
 == Changelog ==
 
+= v1.2.2 (Nov 4, 2026) =
+
+* New: The dashboard shows an SEO health check with the problems your site has now, for example a noindex front page, a robots.txt that blocks search engines or a missing XML sitemap.
+* New: A short product tour shows each part of SEO Sentry the first time you open it, and the question-mark button starts it again at any time.
+* Improved: SEO Sentry starts its first check as soon as you open it, so the dashboard shows results immediately.
+* Improved: The Settings tabs now have icons, and tabs and selectors use a calmer style.
+
 = v1.2.1 (Oct 19, 2026) =
 
 * Fixed: The Upgrade to Pro button now opens the SEO Sentry Pro pricing page.
