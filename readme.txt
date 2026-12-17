@@ -1,5 +1,5 @@
 === SEO Sentry – SEO Change Detection & Alerts ===
-Contributors: mazharul78
+Contributors: alexmorgandev
 Tags: seo monitoring, noindex, seo alerts, change detection, robots.txt
 Requires at least: 5.9
 Tested up to: 7.2
