@@ -344,6 +344,10 @@ Deleting the plugin removes its plugin-specific tables, options, scheduled event
 
 == Changelog ==
 
+= v1.2.3 (Dec 18, 2026) =
+
+* Improved: Tested with WordPress 7.2.
+
 = v1.2.2 (Nov 4, 2026) =
 
 * New: The dashboard shows an SEO health check with the problems your site has now, for example a noindex front page, a robots.txt that blocks search engines or a missing XML sitemap.
