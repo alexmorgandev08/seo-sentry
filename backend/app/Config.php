@@ -21,7 +21,7 @@ class Config
 
     public const VAR_PREFIX = 'seo_sentry_';
 
-    public const VERSION = '1.2.2';
+    public const VERSION = '1.2.3';
 
     public const DB_VERSION = '1.0.0';
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       SEO Sentry
  * Description:       Alerts you when a page goes noindex or its title, meta, canonical or schema changes — and explains what it means in plain English.
- * Version:     1.2.2
+ * Version:     1.2.3
  * Author:            mazharul78
  * Author URI:        https://profiles.wordpress.org/mazharul78/
  * Text Domain:       seo-sentry
